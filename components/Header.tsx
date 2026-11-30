@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
 import { MobileMenu } from './MobileMenu';
 
 const navItems = [
-  { label: 'Home', href: '/', active: true },
+  { label: 'Home', href: '/' },
   { label: 'Latest Jobs', href: '/jobs/latest' },
   { label: 'Private Jobs', href: '/jobs/private' },
   { label: 'Admit Card', href: '/admit-cards' },
@@ -30,6 +31,7 @@ const moreItems = [
 ];
 
 export function Header() {
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreExpanded, setMoreExpanded] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
@@ -96,11 +98,14 @@ export function Header() {
             <Logo size="lg" showTagline={true} aria-hidden="true" />
 
             <div className="hidden lg:flex lg:items-center lg:gap-0.5">
-              {navItems.map((item) => (
-                <NavLink key={item.href} href={item.href} active={item.active}>
-                  {item.label}
-                </NavLink>
-              ))}
+              {navItems.map((item) => {
+                const isActive = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                return (
+                  <NavLink key={item.href} href={item.href} active={isActive}>
+                    {item.label}
+                  </NavLink>
+                );
+              })}
               <div className="relative" onMouseEnter={() => setMoreExpanded(true)} onMouseLeave={() => setMoreExpanded(false)}>
                 <button
                   ref={moreButtonRef}

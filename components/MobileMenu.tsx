@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import { NavLink } from './NavLink';
 
 interface MobileMenuProps {
@@ -11,6 +12,7 @@ interface MobileMenuProps {
 }
 
 export function MobileMenu({ isOpen, onClose, navItems, moreItems = [] }: MobileMenuProps) {
+  const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
@@ -125,18 +127,21 @@ export function MobileMenu({ isOpen, onClose, navItems, moreItems = [] }: Mobile
           </div>
           <nav className="flex-1 overflow-y-auto p-4 space-y-2" aria-label="Main navigation">
             <ul className="space-y-1" role="list">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <NavLink
-                    href={item.href}
-                    active={item.active}
-                    onClick={onClose}
-                    className="block w-full text-left px-3 py-3 text-base rounded-md"
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
+              {navItems.map((item) => {
+                const isActive = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                return (
+                  <li key={item.href}>
+                    <NavLink
+                      href={item.href}
+                      active={isActive}
+                      onClick={onClose}
+                      className="block w-full text-left px-3 py-3 text-base rounded-md"
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                );
+              })}
               {moreItems.length > 0 && (
                 <MobileMoreMenu items={moreItems} onClose={onClose} />
               )}
@@ -209,4 +214,3 @@ function MobileMoreMenu({ items, onClose }: MobileMoreMenuProps) {
   );
 }
 
-import { useState } from 'react';
